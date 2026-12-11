@@ -1,12 +1,9 @@
-# This GitHub action can publish assets for release when a tag is created.
+# This GitHub action builds the release assets when a tag is created.
 # Currently its setup to run on any tag that matches the pattern "v*" (ie. v0.1.0).
 #
-# This uses an action (crazy-max/ghaction-import-gpg) that assumes you set your
-# private key in the `GPG_PRIVATE_KEY` secret and passphrase in the `PASSPHRASE`
-# secret. The key must be an RSA or DSA key registered with the Terraform Registry.
-#
-# You will need to pass the `--batch` flag to `gpg` in your signing step
-# in `goreleaser` to indicate this is being used in a non-interactive mode.
+# The release is created as an unsigned draft: the signing key never leaves the
+# maintainer's machine. Run `scripts/sign-release.sh <tag>` locally to sign the
+# checksums and publish the draft, which is when the Terraform Registry picks it up.
 #
 name: release
 on:
@@ -31,20 +28,11 @@ jobs:
           go-version-file: 'go.mod'
           cache: true
       -
-        name: Import GPG key
-        id: import_gpg
-        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
-        with:
-          # These secrets will need to be configured for the repository:
-          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
-          passphrase: ${{ secrets.PASSPHRASE }}
-      -
         name: Run GoReleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: '~> v2'
-          args: release --clean
+          args: release --clean --skip=sign
         env:
-          GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
           # GitHub sets this automatically
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
