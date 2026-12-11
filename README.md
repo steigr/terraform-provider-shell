@@ -12,7 +12,7 @@ Requirements
 ------------
 
 -	[Terraform](https://www.terraform.io/downloads.html) >= 0.12.x
--	[Go](https://golang.org/doc/install) >= 1.12
+-	[Go](https://golang.org/doc/install) >= 1.27
 
 Building The Provider
 ---------------------
@@ -93,4 +93,26 @@ In order to run the full suite of Acceptance tests, run `make testacc`.
 
 ```sh
 $ make testacc
+```
+
+Releasing the Provider
+---------------------------
+
+Releases are built by GitHub Actions and signed locally, so the signing key never leaves the maintainer's machine. The Terraform Registry only accepts RSA or DSA signing keys; the key must be registered under the namespace's Signing Keys.
+
+1. Push a signed tag. The `release` workflow builds all platforms with GoReleaser and creates an unsigned draft release:
+```sh
+$ git tag -s v1.2.3 -m "Release v1.2.3"
+$ git push origin v1.2.3
+```
+1. Once the workflow has succeeded, sign and publish the draft:
+```sh
+$ scripts/sign-release.sh v1.2.3
+```
+The script downloads the draft's assets, verifies them against the `SHA256SUMS` file, signs it, uploads the signature and publishes the release. Publishing triggers the Terraform Registry to ingest the new version. Set `GPG_FINGERPRINT` to sign with a different key, or `DRY_RUN=1` to verify and sign without uploading or publishing.
+
+If the Registry rejected a release (for example because of an invalid signature), fix the signature and re-trigger ingestion by switching the release to draft and publishing it again:
+```sh
+$ gh release edit v1.2.3 --draft=true
+$ gh release edit v1.2.3 --draft=false --latest
 ```
