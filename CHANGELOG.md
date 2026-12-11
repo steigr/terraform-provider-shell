@@ -1,3 +1,11 @@
+## 1.8.8 (Unreleased)
+
+NOTES:
+
+* Document the release process in the README.
+* Point the README at the `steigr/shell` Registry provider.
+* Add a changelog for the 1.8.x releases.
+
 ## 1.8.7 (December 11, 2026)
 
 NOTES:
