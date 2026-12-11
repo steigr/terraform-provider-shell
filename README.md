@@ -1,6 +1,6 @@
 Terraform Provider Shell
 ==================
-https://registry.terraform.io/providers/scottwinkler/shell
+https://registry.terraform.io/providers/steigr/shell
 
 This plugin is for wrapping shell scripts to make them fully fledged terraform resources. Note that this is a backdoor into the Terraform runtime. You can do some pretty dangerous things with this and it is up to you to make sure you don't get in trouble.
 
@@ -49,8 +49,8 @@ You can use this provider to make custom external resources and data sources:
 terraform {
   required_providers {
     shell = {
-      source = "scottwinkler/shell"
-      version = "1.7.7"
+      source = "steigr/shell"
+      version = "~> 1.8"
     }
   }
 }
